@@ -183,3 +183,29 @@ function atlasFlares(cv, host) {
     io.observe(f.querySelector('.flines'));
   }
 })();
+
+// Medición: Google Analytics 4 y origen de los contactos por WhatsApp.
+(function () {
+  var GA_ID = 'G-GQDZ3PPPEJ'; // Pega aquí el ID de medición de GA4 (empieza con G-)
+  if (GA_ID) {
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', GA_ID);
+  }
+  // Si la visita viene de un anuncio, el mensaje de WhatsApp lo dice (así el asistente sabe de dónde llegó).
+  var p = new URLSearchParams(location.search), origen = null;
+  try { origen = sessionStorage.getItem('origen'); } catch (e) {}
+  if (!origen) {
+    var src = (p.get('utm_source') || '').toLowerCase(), med = (p.get('utm_medium') || '').toLowerCase();
+    if (p.get('gclid') || (src === 'google' && /cpc|ads|paid/.test(med))) origen = 'google';
+    else if (p.get('fbclid') && /cpc|ads|paid/.test(med) || /facebook|instagram|meta/.test(src)) origen = 'meta';
+    if (origen) { try { sessionStorage.setItem('origen', origen); } catch (e) {} }
+  }
+  var frase = { google: 'Hola Alex, te encontré en Google.', meta: 'Hola Alex, te vi en Facebook.' }[origen];
+  document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+    if (frase) a.href = a.href.replace(/text=Hola%20Alex%2C(%20)?/, 'text=' + encodeURIComponent(frase + ' '));
+    a.addEventListener('click', function () {
+      if (window.gtag) gtag('event', 'contacto_whatsapp', { boton: (a.textContent || '').trim().slice(0, 40), origen: origen || 'organico' });
+    });
+  });
+})();
