@@ -101,7 +101,11 @@ addEventListener('error', e => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
   const caja = img.closest('figure') || img; caja.hidden = true; caja.style.display = 'none';
   const grupo = caja.parentElement?.closest('.galeria, .fotos');
-  if (grupo && ![...grupo.querySelectorAll('figure')].some(f => !f.hidden)) { const s = grupo.closest('section'); if (s) s.style.display = 'none'; }
+  if (grupo) {
+    const vivas = [...grupo.querySelectorAll('figure')].filter(f => !f.hidden);
+    if (!vivas.length) { const s = grupo.closest('section'); if (s) s.style.display = 'none'; }
+    else if (vivas.length === 1) { grupo.style.gridTemplateColumns = 'minmax(0,560px)'; vivas[0].style.gridRow = 'auto'; }
+  }
   const ficha = caja.closest('.ficha'); if (ficha) ficha.style.gridTemplateColumns = '1fr';
   const rit = caja.closest('.ritual .ancho'); if (rit) rit.style.gridTemplateColumns = '1fr';
   const cas = caja.closest('.caso .ancho'); if (cas) cas.style.gridTemplateColumns = '1fr';
