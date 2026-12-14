@@ -195,10 +195,11 @@ addEventListener('error', e => {
 </footer>
 
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
 </script>
 <script type="module">
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // Apartar bolsas
 const bolsa = document.getElementById('bolsa'), bolsaTxt = document.getElementById('bolsaTxt');
@@ -229,11 +230,13 @@ render.setPixelRatio(Math.min(devicePixelRatio, 2));
 render.outputColorSpace = THREE.SRGBColorSpace;
 render.toneMapping = THREE.ACESFilmicToneMapping;
 const escena = new THREE.Scene();
+escena.environment = new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), .04).texture;
+escena.environmentIntensity = .55;
 const camara = new THREE.PerspectiveCamera(35, 1, .1, 100);
 camara.position.set(0, 0, 18);
 
 // Geometría de grano: elipsoide con la hendidura al centro de la cara plana
-const geo = new THREE.SphereGeometry(1, 40, 28);
+const geo = new THREE.SphereGeometry(1, 64, 44);
 const p = geo.attributes.position, v = new THREE.Vector3();
 for (let i = 0; i < p.count; i++) {
   v.fromBufferAttribute(p, i);
@@ -243,21 +246,22 @@ for (let i = 0; i < p.count; i++) {
     const s = Math.exp(-Math.pow((v.x + .08 * Math.sin(v.y * 2.4)) / .07, 2));
     v.z -= s * .22 * (1 - Math.pow(Math.abs(v.y), 3)); // hendidura en S
   }
+  const n = 1 + (Math.sin(v.x*23 + v.y*17) * Math.cos(v.y*19 - v.z*13)) * .012; v.multiplyScalar(n); // textura irregular
   p.setXYZ(i, v.x, v.y, v.z);
 }
 geo.computeVertexNormals();
-const mat = new THREE.MeshStandardMaterial({ color: 0x8a5233, roughness: .38, metalness: .02 });
+const mat = new THREE.MeshPhysicalMaterial({ color: 0x8a5233, roughness: .45, clearcoat: .55, clearcoatRoughness: .35, sheen: .4, sheenColor: new THREE.Color(0xc98a5a) });
 const N = innerWidth < 700 ? 44 : 130;
 const granos = new THREE.InstancedMesh(geo, mat, N);
 escena.add(granos);
-const tonos = [0x7a4529, 0x8e5434, 0x6b3a22, 0xa0623c];
+const tonos = [0x5a321f, 0x6b3b24, 0x4e2a1a, 0x7a4529];
 const estado = [];
 for (let i = 0; i < N; i++) {
   const lado = i % 2 ? 1 : -1;
   estado.push({ lado, x: 6.4 + Math.random() * 7, y: (Math.random() - .5) * 16, z: -1 - Math.random() * 7, vel: .5 + Math.random() * .9, giro: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6), gv: (Math.random() - .5) * .03, s: .38 + Math.random() * .3, empuje: new THREE.Vector3() });
   granos.setColorAt(i, new THREE.Color(tonos[i % tonos.length]));
 }
-escena.add(new THREE.HemisphereLight(0xffffff, 0xd8c8b8, 1.4));
+escena.add(new THREE.HemisphereLight(0xffffff, 0xd8c8b8, .9));
 const key = new THREE.DirectionalLight(0xfff1dc, 2.6); key.position.set(6, 8, 10); escena.add(key);
 const rim = new THREE.DirectionalLight(0x9fb4ff, 1.2); rim.position.set(-8, -2, -6); escena.add(rim);
 

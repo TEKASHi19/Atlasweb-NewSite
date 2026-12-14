@@ -244,7 +244,10 @@ for (let i=0;i<tp.count;i++){
   tp.setY(i, ruido(x,z) + sierra);
 }
 tGeo.computeVertexNormals();
-const terreno = new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ color: 0xE2E5EA, roughness: 1, flatShading: true }));
+const cols = [], bajo = new THREE.Color(0xE6E9EE), alto = new THREE.Color(0xB9C0CC), cc = new THREE.Color();
+for (let i=0;i<tp.count;i++){ const y = tp.getY(i); cc.copy(bajo).lerp(alto, THREE.MathUtils.clamp((y+.6)/4.5,0,1)); cols.push(cc.r,cc.g,cc.b); }
+tGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+const terreno = new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
 escena.add(terreno);
 const malla = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.PlaneGeometry(W, H, 46, 70).rotateX(-Math.PI/2)), new THREE.LineBasicMaterial({ color: 0xC9CED8, transparent:true, opacity:.35 }));
 malla.position.y = -.2; escena.add(malla);
@@ -294,6 +297,16 @@ for (let i=0;i<14;i++){
   camiones.push({ m, u: Math.random(), v: (.012 + Math.random()*.012) * (i%2 ? 1 : -1), para, lado: i%2 ? .28 : -.28 });
 }
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3(), lado = new THREE.Vector3();
+const LARGO = 26;
+camiones.forEach(c => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(LARGO*3), 3));
+  const a = new Float32Array(LARGO); for (let i=0;i<LARGO;i++) a[i] = 1 - i/LARGO; g.setAttribute('alpha', new THREE.Float32BufferAttribute(a, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, uniforms: { color: { value: new THREE.Color(c.para ? 0xF2A900 : 0x2A3BD8) } },
+    vertexShader: 'attribute float alpha; varying float va; void main(){ va = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: 'uniform vec3 color; varying float va; void main(){ gl_FragColor = vec4(color, va*.9); }' });
+  c.estela = new THREE.Line(g, m); c.estela.renderOrder = 2; escena.add(c.estela);
+});
+const pTmp = new THREE.Vector3();
 
 // Interacción con ciudades
 const ficha = document.getElementById('ficha');
@@ -325,6 +338,9 @@ render.setAnimationLoop(() => {
     c.m.position.copy(tmp).add(lado); c.m.position.y += .25;
     c.m.lookAt(tmp.clone().add(lado).add(tan.multiplyScalar(c.v > 0 ? 1 : -1)).setY(c.m.position.y));
     if (c.para) c.m.scale.setScalar(1 + Math.sin(t*4)*.12);
+    const arr = c.estela.geometry.attributes.position;
+    for (let k=0;k<LARGO;k++){ const u = c.para ? c.u : THREE.MathUtils.clamp(c.u - Math.sign(c.v) * k * .0035, 0, 1); curva.getPointAt(u, pTmp); arr.setXYZ(k, pTmp.x + lado.x, pTmp.y + .3, pTmp.z + lado.z); }
+    arr.needsUpdate = true;
   });
   nodos.forEach((n,i) => { const s = 1 + ((t*.6 + i*.3) % 1) * 1.4; n.userData.aro.scale.setScalar(s); n.userData.aro.material.opacity = .55 * (1 - ((t*.6 + i*.3) % 1)); });
   ray.setFromCamera(ptr, camara);
