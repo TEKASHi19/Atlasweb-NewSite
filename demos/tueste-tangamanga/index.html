@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tueste Tangamanga | Café de especialidad en San Luis Potosí</title>
+<meta name="description" content="Tostamos café mexicano cada martes en el Centro de San Luis Potosí. Barra de métodos, bolsas de 250 g y suscripción mensual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --papel:#F5F4F0;
+    --azul:#2340A0;
+    --azul-osc:#172C73;
+    --cereza:#C2311B;
+    --cacao:#2B1A12;
+    --tinta:#1A1716;
+    --gris:#6E6863;
+    --display:'Gloock', Georgia, serif;
+    --sans:'Instrument Sans', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--papel);color:var(--tinta);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  img,video{display:block;max-width:100%;height:auto}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--cereza);outline-offset:3px}
+
+  header{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,4vw,56px)}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;letter-spacing:.01em}
+  .logo svg{width:30px;height:30px}
+  header nav{display:flex;gap:26px;font-size:15px}
+  header nav a{text-decoration:none}
+  header nav a:hover{color:var(--cereza)}
+
+  .hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:var(--papel)}
+  #granos{position:absolute;inset:0;width:100%;height:100%}
+  .hero .centro{position:relative;z-index:2;text-align:center;padding:0 20px;pointer-events:none}
+  .hero h1{font-family:var(--display);font-weight:400;font-size:clamp(46px,9vw,132px);line-height:.95;letter-spacing:-.02em;color:var(--azul)}
+  .hero p{margin:22px auto 0;max-width:430px;font-size:18px}
+  .hero .acc{margin-top:30px;display:flex;gap:12px;justify-content:center;pointer-events:auto;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--azul);color:#fff;border-radius:999px;padding:13px 24px;text-decoration:none;font-weight:500;font-size:15px;border:0;cursor:pointer;transition:background .2s}
+  .btn:hover{background:var(--azul-osc)}
+  .btn.borde{background:transparent;color:var(--azul);box-shadow:inset 0 0 0 1.5px var(--azul)}
+  .btn.borde:hover{background:var(--azul);color:#fff}
+  .tostado{position:absolute;left:clamp(20px,4vw,56px);bottom:26px;z-index:2;font-size:14px;color:var(--gris)}
+  .tostado b{color:var(--cereza);font-weight:600}
+
+  section{padding:clamp(72px,10vw,140px) clamp(20px,4vw,56px)}
+  .ancho{max-width:1180px;margin:0 auto}
+  h2{font-family:var(--display);font-weight:400;font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-.015em}
+  .sub{margin-top:14px;color:var(--gris);max-width:52ch}
+
+  .tolva .lista{margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .cafe{background:#fff;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:16px;border:1px solid #e7e4dd}
+  .cafe .origen{font-size:14px;color:var(--gris)}
+  .cafe h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05}
+  .notas{display:flex;flex-wrap:wrap;gap:6px}
+  .notas span{background:var(--papel);border-radius:999px;padding:4px 12px;font-size:14px}
+  .barra{height:6px;background:#ecebe6;border-radius:6px;overflow:hidden}
+  .barra i{display:block;height:100%;background:var(--cacao);border-radius:6px}
+  .tueste{display:flex;justify-content:space-between;font-size:13px;color:var(--gris);margin-top:-8px}
+  .cafe .pie{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:8px}
+  .cafe .pie b{font-family:var(--display);font-weight:400;font-size:26px}
+  .cafe .pie button{background:transparent;border:1.5px solid var(--tinta);border-radius:999px;padding:8px 16px;font:500 14px var(--sans);cursor:pointer}
+  .cafe .pie button:hover,.cafe .pie button[aria-pressed=true]{background:var(--tinta);color:#fff}
+
+  .ritual{background:var(--azul);color:#fff}
+  .ritual .ancho{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+  .ritual h2{color:#fff}
+  .ritual video,.ritual img.poster{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:24px;background:var(--azul-osc)}
+  .pasos{margin-top:36px;display:grid;gap:22px;counter-reset:p}
+  .pasos li{list-style:none;display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start}
+  .pasos li::before{counter-increment:p;content:counter(p);width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);display:grid;place-items:center;font-family:var(--display);font-size:20px}
+  .pasos b{display:block;font-weight:600}
+  .pasos span{opacity:.82}
+
+  .lugar .fotos{margin-top:48px;display:grid;grid-template-columns:2fr 1fr;gap:16px}
+  .lugar figure{border-radius:22px;overflow:hidden}
+  .lugar figure img{width:100%;height:100%;object-fit:cover}
+  .datos{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .datos h3{font-size:14px;color:var(--gris);font-weight:500}
+  .datos p{font-family:var(--display);font-size:24px;line-height:1.2;margin-top:6px}
+
+  .bolsa{position:fixed;right:20px;bottom:20px;z-index:10;background:var(--tinta);color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;display:none;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .bolsa.ver{display:flex}
+  .bolsa a{color:#fff;font-weight:600}
+
+  footer{padding:30px clamp(20px,4vw,56px);font-size:14px;color:var(--gris);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #e3e0d9}
+
+  @media (max-width:880px){
+    header nav{display:none}
+    .tolva .lista,.ritual .ancho,.lugar .fotos,.datos{grid-template-columns:1fr}
+  }
+</style>
+<script>
+// Si una foto todavía no está, se oculta su bloque en vez de dejar un hueco.
+addEventListener('error', e => {
+  const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+  const caja = img.closest('figure') || img; caja.hidden = true; caja.style.display = 'none';
+  const grupo = caja.parentElement?.closest('.galeria, .fotos');
+  if (grupo && ![...grupo.querySelectorAll('figure')].some(f => !f.hidden)) { const s = grupo.closest('section'); if (s) s.style.display = 'none'; }
+  const ficha = caja.closest('.ficha'); if (ficha) ficha.style.gridTemplateColumns = '1fr';
+  const rit = caja.closest('.ritual .ancho'); if (rit) rit.style.gridTemplateColumns = '1fr';
+  const cas = caja.closest('.caso .ancho'); if (cas) cas.style.gridTemplateColumns = '1fr';
+}, true);
+</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" fill="#2B1A12" transform="rotate(-25 16 16)"/><path d="M12 5c5 6 3 16 8 22" stroke="#F5F4F0" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Tueste Tangamanga</a>
+  <nav aria-label="Secciones"><a href="#tolva">Esta semana</a><a href="#ritual">En barra</a><a href="#lugar">Visítanos</a></nav>
+</header>
+
+<section class="hero" aria-label="Inicio">
+  <canvas id="granos" aria-hidden="true"></canvas>
+  <div class="centro">
+    <h1>Tostado el martes,<br>en tu taza el miércoles</h1>
+    <p>Café de fincas de Chiapas, Veracruz y Oaxaca, tostado en lotes chicos en el Centro de San Luis Potosí.</p>
+    <div class="acc"><a class="btn" href="#tolva">Ver los cafés de esta semana</a><a class="btn borde" href="#lugar">Pasar a la barra</a></div>
+  </div>
+  <div class="tostado">Último tueste: <b>martes 8 de diciembre</b> · Mueve el cursor sobre los granos</div>
+</section>
+
+<section class="tolva" id="tolva">
+  <div class="ancho">
+    <h2>En la tolva esta semana</h2>
+    <p class="sub">Tres cafés, 250 g cada bolsa. Los molemos al momento para el método que uses en casa.</p>
+    <div class="lista">
+      <article class="cafe">
+        <div class="origen">Chiapas · Finca La Concordia · Lavado</div>
+        <h3>Sierra Madre</h3>
+        <div class="notas"><span>Chocolate de leche</span><span>Nuez</span><span>Naranja</span></div>
+        <div class="barra" aria-label="Tueste medio"><i style="width:52%"></i></div>
+        <div class="tueste"><span>Claro</span><span>Oscuro</span></div>
+        <div class="pie"><b>$220</b><button aria-pressed="false" data-cafe="Sierra Madre">Apartar bolsa</button></div>
+      </article>
+      <article class="cafe">
+        <div class="origen">Veracruz · Coatepec · Honey</div>
+        <h3>Neblina</h3>
+        <div class="notas"><span>Piloncillo</span><span>Durazno</span><span>Miel</span></div>
+        <div class="barra" aria-label="Tueste medio claro"><i style="width:38%"></i></div>
+        <div class="tueste"><span>Claro</span><span>Oscuro</span></div>
+        <div class="pie"><b>$245</b><button aria-pressed="false" data-cafe="Neblina">Apartar bolsa</button></div>
+      </article>
+      <article class="cafe">
+        <div class="origen">Oaxaca · Pluma Hidalgo · Natural</div>
+        <h3>Pluma</h3>
+        <div class="notas"><span>Frutos rojos</span><span>Cacao</span><span>Vino tinto</span></div>
+        <div class="barra" aria-label="Tueste claro"><i style="width:30%"></i></div>
+        <div class="tueste"><span>Claro</span><span>Oscuro</span></div>
+        <div class="pie"><b>$280</b><button aria-pressed="false" data-cafe="Pluma">Apartar bolsa</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="ritual" id="ritual">
+  <div class="ancho">
+    <div>
+      <h2>Cómo te lo servimos en barra</h2>
+      <ol class="pasos">
+        <li><div><b>Molemos al momento</b><span>Nada de café molido desde la mañana.</span></div></li>
+        <li><div><b>Pesamos agua y café</b><span>18 g por 300 ml, siempre igual, para que el sabor no dependa del día.</span></div></li>
+        <li><div><b>Te contamos de dónde viene</b><span>Cada taza llega con la finca y la altura. Si te gusta, te lo llevas en bolsa.</span></div></li>
+      </ol>
+    </div>
+    <div id="medio"><img class="poster" src="/demos/tueste-tangamanga/taza.jpg" alt="Taza de café negro sobre una mesa de talavera azul" loading="lazy" width="1200" height="1500"></div>
+  </div>
+</section>
+
+<section class="lugar" id="lugar">
+  <div class="ancho">
+    <h2>Pásate a la barra</h2>
+    <p class="sub">Una casona del Centro Histórico con el tostador a la vista. Si llegas un martes temprano, te toca el olor del tueste.</p>
+    <div class="fotos">
+      <figure><img src="/demos/tueste-tangamanga/barra.jpg" alt="Barra de madera con azulejos de talavera y tostador al fondo" loading="lazy" width="1600" height="900"></figure>
+      <figure><img src="/demos/tueste-tangamanga/cerezas.jpg" alt="Manos sosteniendo cerezas de café rojas recién cortadas" loading="lazy" width="1200" height="1500"></figure>
+    </div>
+    <div class="datos">
+      <div><h3>Dónde</h3><p>Centro Histórico, San Luis Potosí</p></div>
+      <div><h3>Horario</h3><p>Martes a domingo, 8:00 a 20:00</p></div>
+      <div><h3>Suscripción</h3><p>2 bolsas al mes desde $399</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="bolsa" id="bolsa" role="status" aria-live="polite"><span id="bolsaTxt"></span><a href="https://wa.me/524427190412?text=Hola%20Alex%2C%20vi%20la%20demo%20de%20Tueste%20Tangamanga%20y%20quiero%20una%20p%C3%A1gina%20as%C3%AD" target="_blank" rel="noopener">Apartar por WhatsApp</a></div>
+
+<footer>
+  <span>Tueste Tangamanga es una marca ficticia. Sitio de muestra diseñado y programado por <a href="https://atlasweb.com.mx">Atlas Web</a>; el botón de WhatsApp lleva a Atlas Web.</span>
+  <span>Fotos y video generados con IA.</span>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+// Apartar bolsas
+const bolsa = document.getElementById('bolsa'), bolsaTxt = document.getElementById('bolsaTxt');
+const apartados = new Set();
+document.querySelectorAll('.cafe button').forEach(b => b.addEventListener('click', () => {
+  const c = b.dataset.cafe, on = !apartados.has(c);
+  on ? apartados.add(c) : apartados.delete(c);
+  b.setAttribute('aria-pressed', on); b.textContent = on ? 'Apartada' : 'Apartar bolsa';
+  bolsaTxt.textContent = apartados.size ? `${apartados.size} ${apartados.size === 1 ? 'bolsa apartada' : 'bolsas apartadas'}` : '';
+  bolsa.classList.toggle('ver', apartados.size > 0);
+}));
+
+// Video del ritual (si existe)
+const medio = document.getElementById('medio');
+fetch('/demos/tueste-tangamanga/vertido.mp4', { method: 'HEAD' }).then(r => {
+  if (!r.ok) return;
+  const v = document.createElement('video');
+  Object.assign(v, { src: '/demos/tueste-tangamanga/vertido.mp4', muted: true, loop: true, playsInline: true, autoplay: !matchMedia('(prefers-reduced-motion: reduce)').matches, poster: '/demos/tueste-tangamanga/taza.jpg' });
+  v.setAttribute('aria-label', 'Video: café filtrado cayendo en una taza');
+  medio.replaceChildren(v);
+}).catch(() => {});
+
+// Granos 3D
+const lienzo = document.getElementById('granos');
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
+render.setPixelRatio(Math.min(devicePixelRatio, 2));
+render.outputColorSpace = THREE.SRGBColorSpace;
+render.toneMapping = THREE.ACESFilmicToneMapping;
+const escena = new THREE.Scene();
+const camara = new THREE.PerspectiveCamera(35, 1, .1, 100);
+camara.position.set(0, 0, 18);
+
+// Geometría de grano: elipsoide con la hendidura al centro de la cara plana
+const geo = new THREE.SphereGeometry(1, 40, 28);
+const p = geo.attributes.position, v = new THREE.Vector3();
+for (let i = 0; i < p.count; i++) {
+  v.fromBufferAttribute(p, i);
+  v.x *= .72; v.y *= 1; v.z *= .55;
+  if (v.z > 0) {
+    v.z *= .7;                                         // cara plana
+    const s = Math.exp(-Math.pow((v.x + .08 * Math.sin(v.y * 2.4)) / .07, 2));
+    v.z -= s * .22 * (1 - Math.pow(Math.abs(v.y), 3)); // hendidura en S
+  }
+  p.setXYZ(i, v.x, v.y, v.z);
+}
+geo.computeVertexNormals();
+const mat = new THREE.MeshStandardMaterial({ color: 0x8a5233, roughness: .38, metalness: .02 });
+const N = innerWidth < 700 ? 44 : 130;
+const granos = new THREE.InstancedMesh(geo, mat, N);
+escena.add(granos);
+const tonos = [0x7a4529, 0x8e5434, 0x6b3a22, 0xa0623c];
+const estado = [];
+for (let i = 0; i < N; i++) {
+  const lado = i % 2 ? 1 : -1;
+  estado.push({ lado, x: 6.4 + Math.random() * 7, y: (Math.random() - .5) * 16, z: -1 - Math.random() * 7, vel: .5 + Math.random() * .9, giro: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6), gv: (Math.random() - .5) * .03, s: .38 + Math.random() * .3, empuje: new THREE.Vector3() });
+  granos.setColorAt(i, new THREE.Color(tonos[i % tonos.length]));
+}
+escena.add(new THREE.HemisphereLight(0xffffff, 0xd8c8b8, 1.4));
+const key = new THREE.DirectionalLight(0xfff1dc, 2.6); key.position.set(6, 8, 10); escena.add(key);
+const rim = new THREE.DirectionalLight(0x9fb4ff, 1.2); rim.position.set(-8, -2, -6); escena.add(rim);
+
+const raton = new THREE.Vector2(9, 9), punto = new THREE.Vector3(), ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+addEventListener('pointermove', e => { raton.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+function tam() { const w = lienzo.clientWidth, h = lienzo.clientHeight; render.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); }
+addEventListener('resize', tam); tam();
+
+const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), esc = new THREE.Vector3();
+let visible = true, t0 = performance.now();
+new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(lienzo);
+function cuadro(now) {
+  const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
+  ray.setFromCamera(raton, camara); ray.ray.intersectPlane(plano, punto);
+  const caida = Math.min(1, scrollY / innerHeight);   // al bajar, los granos caen
+  for (let i = 0; i < N; i++) {
+    const g = estado[i];
+    if (!reducir) { g.y -= g.vel * dt * (1 + caida * 4); g.giro.x += g.gv; g.giro.y += g.gv * .7; if (g.y < -9) g.y = 9; }
+    const xx = innerWidth < 700 ? 1.3 + (g.x - 6.4) / 7 * 2.4 : g.x;
+    pos.set(g.lado * xx + Math.sin(g.y * .5 + i) * .3, g.y, g.z);
+    const d = pos.distanceTo(punto);
+    if (d < 3.2) g.empuje.add(pos.clone().sub(punto).setZ(0).normalize().multiplyScalar((3.2 - d) * .06));
+    g.empuje.multiplyScalar(.92); pos.add(g.empuje);
+    q.setFromEuler(g.giro); esc.setScalar(g.s * (innerWidth < 700 ? .55 : 1));
+    granos.setMatrixAt(i, m.compose(pos, q, esc));
+  }
+  granos.instanceMatrix.needsUpdate = true;
+  if (visible) render.render(escena, camara);
+  requestAnimationFrame(cuadro);
+}
+requestAnimationFrame(cuadro);
+</script>
+</body>
+</html>

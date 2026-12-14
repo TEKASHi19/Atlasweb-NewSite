@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta 57 | Monitoreo de flotas en el corredor del Bajío al Norte</title>
+<meta name="description" content="Ruta 57 te dice dónde va cada tráiler, cuánto le falta y quién se detuvo de más, de Querétaro a Monterrey. Monitoreo de flotas hecho en San Luis Potosí.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --concreto:#EDEFF2;
+    --linea:#D5D9E0;
+    --tinta:#0F1222;
+    --gris:#5B6172;
+    --azul:#2A3BD8;
+    --ambar:#F2A900;
+    --rojo:#D9452B;
+    --sans:'Geist', system-ui, sans-serif;
+    --mono:'Geist Mono', ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--concreto);color:var(--tinta);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%;height:auto}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--azul);outline-offset:3px}
+
+  header{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,4vw,56px)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none;letter-spacing:-.01em}
+  .escudo{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--tinta);color:var(--ambar);font-weight:700;font-size:14px}
+  header nav{display:flex;gap:26px;font-size:15px}
+  header nav a{text-decoration:none;color:var(--gris)}
+  header nav a:hover{color:var(--tinta)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--azul);color:#fff;border:0;border-radius:10px;padding:12px 20px;font:500 15px var(--sans);text-decoration:none;cursor:pointer;transition:background .2s}
+  .btn:hover{background:#1f2db0}
+  .btn.sec{background:#fff;color:var(--tinta);box-shadow:inset 0 0 0 1px var(--linea)}
+  .btn.sec:hover{box-shadow:inset 0 0 0 1px var(--tinta)}
+
+  .hero{position:relative;height:100svh;min-height:640px;overflow:hidden}
+  #mapa{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero .texto{position:absolute;left:clamp(20px,4vw,56px);top:50%;transform:translateY(-50%);max-width:540px;z-index:2}
+  .hero h1{font-size:clamp(40px,5.6vw,76px);line-height:1;letter-spacing:-.035em;font-weight:600}
+  .hero p{margin-top:20px;font-size:19px;color:var(--gris);max-width:44ch}
+  .hero .acc{margin-top:30px;display:flex;gap:10px;flex-wrap:wrap}
+  .ficha-ciudad{position:absolute;z-index:3;pointer-events:none;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(15,18,34,.14);font-size:14px;min-width:190px;opacity:0;transform:translate(-50%,-115%);transition:opacity .15s}
+  .ficha-ciudad.ver{opacity:1}
+  .ficha-ciudad b{display:block;font-size:15px}
+  .ficha-ciudad .fila{display:flex;justify-content:space-between;gap:16px;color:var(--gris)}
+  .ficha-ciudad .fila span:last-child{font-family:var(--mono);color:var(--tinta)}
+  .leyenda{position:absolute;right:clamp(20px,4vw,56px);bottom:28px;z-index:2;display:flex;gap:18px;font-size:13px;color:var(--gris);background:rgba(237,239,242,.85);padding:8px 14px;border-radius:10px}
+  .leyenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+  section{padding:clamp(72px,10vw,130px) clamp(20px,4vw,56px)}
+  .ancho{max-width:1180px;margin:0 auto}
+  h2{font-size:clamp(32px,4vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:600;max-width:20ch}
+  .sub{margin-top:14px;color:var(--gris);max-width:56ch;font-size:18px}
+
+  /* Tablero */
+  .tablero{margin-top:52px;background:var(--tinta);color:#E8EAF2;border-radius:20px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi{background:#1A1E33;border-radius:14px;padding:18px}
+  .kpi span{font-size:13px;color:#9AA0B8}
+  .kpi b{display:block;font-family:var(--mono);font-size:34px;font-weight:500;margin-top:6px;letter-spacing:-.02em}
+  .kpi b.alerta{color:var(--ambar)}
+  .viajes{grid-column:1/-1;background:#1A1E33;border-radius:14px;padding:6px 18px}
+  .viaje{display:grid;grid-template-columns:90px 1.4fr 1fr 120px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #2A2F48;font-size:15px}
+  .viaje:last-child{border:0}
+  .viaje .eco{font-family:var(--mono);color:#9AA0B8}
+  .progreso{height:6px;border-radius:6px;background:#2A2F48;overflow:hidden}
+  .progreso i{display:block;height:100%;background:var(--azul);border-radius:6px;transition:width 1s linear}
+  .estado{font-size:13px;padding:4px 10px;border-radius:999px;justify-self:end}
+  .estado.ok{background:rgba(42,59,216,.25);color:#B9C1FF}
+  .estado.para{background:rgba(242,169,0,.18);color:var(--ambar)}
+
+  .tres{margin-top:52px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .tres h3{font-size:20px;letter-spacing:-.01em}
+  .tres p{color:var(--gris);margin-top:8px}
+
+  .caso{background:#fff}
+  .caso .ancho{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
+  .caso img{border-radius:18px;width:100%;aspect-ratio:16/10;object-fit:cover}
+  .caso dl{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .caso dt{font-size:14px;color:var(--gris)}
+  .caso dd{font-size:38px;font-weight:600;letter-spacing:-.03em}
+
+  .precios .planes{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .plan{background:#fff;border-radius:18px;padding:28px;border:1px solid var(--linea);display:flex;flex-direction:column}
+  .plan.fuerte{border:2px solid var(--azul)}
+  .plan h3{font-size:18px}
+  .plan .monto{font-size:40px;font-weight:600;letter-spacing:-.03em;margin-top:12px}
+  .plan .monto small{font-size:15px;font-weight:400;color:var(--gris);letter-spacing:0}
+  .plan ul{margin:18px 0 24px;list-style:none;display:grid;gap:8px;color:var(--gris);font-size:15px}
+  .plan ul li::before{content:"";display:inline-block;width:6px;height:6px;background:var(--azul);border-radius:2px;margin-right:10px;vertical-align:middle}
+  .plan .btn{margin-top:auto}
+
+  footer{padding:30px clamp(20px,4vw,56px);font-size:14px;color:var(--gris);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--linea)}
+
+  @media (max-width:900px){
+    header nav{display:none}
+    .hero .texto{top:auto;bottom:120px;transform:none;right:20px}
+    .hero h1{font-size:34px}
+    .tablero{grid-template-columns:1fr 1fr}
+    .viaje{grid-template-columns:70px 1fr 90px}
+    .viaje .progreso{display:none}
+    .tres,.caso .ancho,.precios .planes{grid-template-columns:1fr}
+    .leyenda{left:20px;right:auto;bottom:24px}
+    .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(to top,var(--concreto) 55%,rgba(237,239,242,0));z-index:1;pointer-events:none}
+    .hero .texto{z-index:2}
+  }
+</style>
+<script>
+// Si una foto todavía no está, se oculta su bloque en vez de dejar un hueco.
+addEventListener('error', e => {
+  const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+  const caja = img.closest('figure') || img; caja.hidden = true; caja.style.display = 'none';
+  const grupo = caja.parentElement?.closest('.galeria, .fotos');
+  if (grupo && ![...grupo.querySelectorAll('figure')].some(f => !f.hidden)) { const s = grupo.closest('section'); if (s) s.style.display = 'none'; }
+  const ficha = caja.closest('.ficha'); if (ficha) ficha.style.gridTemplateColumns = '1fr';
+  const rit = caja.closest('.ritual .ancho'); if (rit) rit.style.gridTemplateColumns = '1fr';
+  const cas = caja.closest('.caso .ancho'); if (cas) cas.style.gridTemplateColumns = '1fr';
+}, true);
+</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="#"><span class="escudo">57</span>Ruta 57</a>
+  <nav aria-label="Secciones"><a href="#tablero">Tablero</a><a href="#caso">Resultados</a><a href="#precios">Precios</a></nav>
+  <a class="btn sec" href="#precios">Pedir demo</a>
+</header>
+
+<section class="hero" aria-label="Mapa 3D del corredor">
+  <canvas id="mapa" aria-label="Mapa en 3D de la carretera 57 con tráileres en ruta. Pasa el cursor por las ciudades."></canvas>
+  <div class="ficha-ciudad" id="ficha" role="status"></div>
+  <div class="texto">
+    <h1>Sabe dónde va cada tráiler, sin llamarle al operador</h1>
+    <p>Ruta 57 junta el GPS de tus unidades en un solo tablero y te avisa cuando alguien se detiene de más o va tarde a su cita de descarga.</p>
+    <div class="acc"><a class="btn" href="#tablero">Ver el tablero</a><a class="btn sec" href="#precios">Precios</a></div>
+  </div>
+  <div class="leyenda" aria-hidden="true"><span><i style="background:#2A3BD8"></i>En ruta</span><span><i style="background:#F2A900"></i>Detenido</span></div>
+</section>
+
+<main>
+  <section id="tablero">
+    <div class="ancho">
+      <h2>Lo que ve tu equipo de tráfico a las 6 de la mañana</h2>
+      <p class="sub">Estas cifras se mueven solas para que veas cómo se siente usarlo. En una cuenta real salen de tus unidades.</p>
+      <div class="tablero" aria-live="off">
+        <div class="kpi"><span>Unidades en ruta</span><b id="kRuta">42</b></div>
+        <div class="kpi"><span>Detenidas más de 20 min</span><b id="kPara" class="alerta">3</b></div>
+        <div class="kpi"><span>Llegadas a tiempo hoy</span><b id="kTiempo">94%</b></div>
+        <div class="kpi"><span>Km recorridos hoy</span><b id="kKm">18,420</b></div>
+        <div class="viajes" id="viajes"></div>
+      </div>
+      <div class="tres">
+        <div><h3>Alertas por WhatsApp</h3><p>Si una unidad se para más de lo normal, el supervisor recibe un mensaje con la ubicación exacta.</p></div>
+        <div><h3>Hora de llegada real</h3><p>Calculada con el tráfico de la 57 a esa hora, no con la velocidad promedio del mes.</p></div>
+        <div><h3>Funciona con tu GPS actual</h3><p>Nos conectamos a los rastreadores más comunes; no tienes que cambiar equipos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="caso" id="caso">
+    <div class="ancho">
+      <img src="/demos/ruta-57/trailer.jpg" alt="Vista aérea de un tráiler blanco en una carretera del altiplano al amanecer" loading="lazy" width="1600" height="900">
+      <div>
+        <h2>Qué cambia en el primer trimestre</h2>
+        <p class="sub">Promedio que esperamos en flotas de 20 a 80 unidades que hoy coordinan por llamadas y WhatsApp.</p>
+        <dl>
+          <div><dt>Menos llamadas a operadores</dt><dd>−60%</dd></div>
+          <div><dt>Paradas no programadas</dt><dd>−35%</dd></div>
+          <div><dt>Citas de descarga a tiempo</dt><dd>+12 pts</dd></div>
+          <div><dt>Tiempo para ver el mapa</dt><dd>2 días</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="precios" id="precios">
+    <div class="ancho">
+      <h2>Precio por unidad, sin plazo forzoso</h2>
+      <div class="planes">
+        <div class="plan"><h3>Básico</h3><div class="monto">$190 <small>por unidad al mes</small></div><ul><li>Mapa en vivo</li><li>Historial de 30 días</li><li>Hasta 3 usuarios</li></ul><a class="btn sec" href="https://wa.me/524427190412?text=Hola%20Alex%2C%20vi%20la%20demo%20de%20Ruta%2057%20y%20quiero%20un%20sistema%20as%C3%AD" target="_blank" rel="noopener">Pedir demo</a></div>
+        <div class="plan fuerte"><h3>Operación</h3><div class="monto">$290 <small>por unidad al mes</small></div><ul><li>Todo lo del Básico</li><li>Alertas por WhatsApp</li><li>Hora de llegada con tráfico</li><li>Usuarios ilimitados</li></ul><a class="btn" href="https://wa.me/524427190412?text=Hola%20Alex%2C%20vi%20la%20demo%20de%20Ruta%2057%20y%20quiero%20un%20sistema%20as%C3%AD" target="_blank" rel="noopener">Pedir demo</a></div>
+        <div class="plan"><h3>Flota grande</h3><div class="monto">A cotizar</div><ul><li>Más de 150 unidades</li><li>Conexión con tu ERP</li><li>Reportes a la medida</li></ul><a class="btn sec" href="https://wa.me/524427190412?text=Hola%20Alex%2C%20vi%20la%20demo%20de%20Ruta%2057%20y%20quiero%20un%20sistema%20as%C3%AD" target="_blank" rel="noopener">Hablar con ventas</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Ruta 57 es una marca ficticia y las cifras son ilustrativas. Sitio de muestra diseñado y programado por <a href="https://atlasweb.com.mx">Atlas Web</a>; los botones llevan al WhatsApp de Atlas Web.</span>
+  <span>Foto generada con IA.</span>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Tablero que se mueve ----------
+const viajes = [
+  { eco:'T-104', ruta:'SLP → Monterrey', p:.42, estado:'ok' },
+  { eco:'T-087', ruta:'Querétaro → Saltillo', p:.68, estado:'ok' },
+  { eco:'T-131', ruta:'SLP → CDMX', p:.23, estado:'para' },
+  { eco:'T-052', ruta:'Monterrey → SLP', p:.81, estado:'ok' },
+  { eco:'T-119', ruta:'Matehuala → Querétaro', p:.55, estado:'ok' },
+];
+const caja = document.getElementById('viajes');
+function pintar(){
+  caja.innerHTML = viajes.map(v => `<div class="viaje"><span class="eco">${v.eco}</span><span>${v.ruta}</span><div class="progreso" aria-hidden="true"><i style="width:${Math.round(v.p*100)}%"></i></div><span class="estado ${v.estado}">${v.estado==='ok' ? 'En ruta · '+Math.round(v.p*100)+'%' : 'Detenido 24 min'}</span></div>`).join('');
+}
+pintar();
+let km = 18420;
+if (!reducir) setInterval(() => {
+  viajes.forEach(v => { if (v.estado==='ok') v.p = v.p >= .99 ? .03 : Math.min(.99, v.p + .004 + Math.random()*.004); });
+  km += Math.round(20 + Math.random()*30);
+  document.getElementById('kKm').textContent = km.toLocaleString('es-MX');
+  pintar();
+}, 1500);
+
+// ---------- Mapa 3D ----------
+const lienzo = document.getElementById('mapa');
+const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+render.setPixelRatio(Math.min(devicePixelRatio, 2));
+render.outputColorSpace = THREE.SRGBColorSpace;
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(0xEDEFF2);
+escena.fog = new THREE.Fog(0xEDEFF2, 90, 170);
+const camara = new THREE.PerspectiveCamera(30, 1, .1, 200);
+
+// Terreno con relieve (sierra al oriente, altiplano al centro)
+const W = 46, H = 70, seg = 120;
+const tGeo = new THREE.PlaneGeometry(W, H, seg, Math.round(seg*H/W));
+tGeo.rotateX(-Math.PI/2);
+const tp = tGeo.attributes.position;
+const ruido = (x,z) => Math.sin(x*.35)*Math.cos(z*.22)*.6 + Math.sin(x*.9+z*.4)*.25 + Math.cos(z*.7-x*.3)*.2;
+for (let i=0;i<tp.count;i++){
+  const x = tp.getX(i), z = tp.getZ(i);
+  const sierra = Math.max(0, (x - 8)) * .22 * (1 + Math.sin(z*.3)*.4);
+  tp.setY(i, ruido(x,z) + sierra);
+}
+tGeo.computeVertexNormals();
+const terreno = new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ color: 0xE2E5EA, roughness: 1, flatShading: true }));
+escena.add(terreno);
+const malla = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.PlaneGeometry(W, H, 46, 70).rotateX(-Math.PI/2)), new THREE.LineBasicMaterial({ color: 0xC9CED8, transparent:true, opacity:.35 }));
+malla.position.y = -.2; escena.add(malla);
+escena.add(new THREE.HemisphereLight(0xffffff, 0xb8bfcc, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 1.4); sol.position.set(10, 20, 6); escena.add(sol);
+
+// Ciudades (norte = -z)
+const ciudades = [
+  { n:'Monterrey', x:4, z:-30, u:9, para:1, t:'3 h 40 min' },
+  { n:'Saltillo', x:-1, z:-24, u:6, para:0, t:'2 h 55 min' },
+  { n:'Matehuala', x:-3, z:-8, u:4, para:1, t:'1 h 50 min' },
+  { n:'San Luis Potosí', x:0, z:8, u:12, para:1, t:'Base' },
+  { n:'Querétaro', x:-4, z:24, u:8, para:0, t:'2 h 10 min' },
+  { n:'CDMX', x:2, z:33, u:3, para:0, t:'4 h 30 min' },
+];
+const altura = (x,z) => ruido(x,z) + Math.max(0, x-8)*.22*(1+Math.sin(z*.3)*.4);
+const puntos = [...ciudades].reverse().map(c => new THREE.Vector3(c.x, altura(c.x,c.z)+.15, c.z));
+const curva = new THREE.CatmullRomCurve3(puntos, false, 'catmullrom', .3);
+const carretera = new THREE.Mesh(new THREE.TubeGeometry(curva, 300, .13, 6, false), new THREE.MeshBasicMaterial({ color: 0x0F1222, depthTest: false }));
+carretera.renderOrder = 2; escena.add(carretera);
+
+const nodos = [];
+const geoNodo = new THREE.CylinderGeometry(.55, .55, .25, 24);
+ciudades.forEach(c => {
+  const y = altura(c.x,c.z) + .3;
+  const nodo = new THREE.Mesh(geoNodo, new THREE.MeshStandardMaterial({ color: c.n==='San Luis Potosí' ? 0x2A3BD8 : 0x0F1222 }));
+  nodo.position.set(c.x, y, c.z); nodo.userData = c; escena.add(nodo); nodos.push(nodo);
+  const aro = new THREE.Mesh(new THREE.RingGeometry(.8, .9, 40), new THREE.MeshBasicMaterial({ color: 0x2A3BD8, transparent:true, opacity:.5, side:THREE.DoubleSide }));
+  aro.rotation.x = -Math.PI/2; aro.position.set(c.x, y+.02, c.z); escena.add(aro); nodo.userData.aro = aro;
+  // etiqueta
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
+  const g = cv.getContext('2d'); g.font = '600 44px Geist, system-ui, sans-serif'; g.fillStyle = '#0F1222'; g.fillText(c.n, 8, 62);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const et = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent:true, depthWrite:false }));
+  et.scale.set(7.4, 1.4, 1); et.material.depthTest = false; et.renderOrder = 4; et.position.set(c.x + 4.6, y + 1.3, c.z); escena.add(et);
+});
+
+// Tráileres
+const camiones = [];
+const geoCam = new THREE.BoxGeometry(.42, .38, 1.1);
+const matRuta = new THREE.MeshStandardMaterial({ color: 0x2A3BD8, emissive: 0x2A3BD8, emissiveIntensity: .35, depthTest: false });
+const matPara = new THREE.MeshStandardMaterial({ color: 0xF2A900, emissive: 0xF2A900, emissiveIntensity: .4, depthTest: false });
+for (let i=0;i<14;i++){
+  const para = i % 5 === 2;
+  const m = new THREE.Mesh(geoCam, para ? matPara : matRuta); m.renderOrder = 3;
+  escena.add(m);
+  camiones.push({ m, u: Math.random(), v: (.012 + Math.random()*.012) * (i%2 ? 1 : -1), para, lado: i%2 ? .28 : -.28 });
+}
+const tmp = new THREE.Vector3(), tan = new THREE.Vector3(), lado = new THREE.Vector3();
+
+// Interacción con ciudades
+const ficha = document.getElementById('ficha');
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(9,9);
+let activo = null;
+lienzo.addEventListener('pointermove', e => { const r = lienzo.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height)*2+1); });
+lienzo.addEventListener('pointerleave', () => ptr.set(9,9));
+
+function tam(){
+  const w = lienzo.clientWidth, h = lienzo.clientHeight;
+  render.setSize(w, h, false); camara.aspect = w/h; camara.updateProjectionMatrix();
+  camara.setViewOffset(w, h, w > 900 ? -w*.22 : 0, w > 900 ? 0 : -h*.12, w, h);
+}
+addEventListener('resize', tam); tam();
+
+let visible = true; new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(lienzo);
+const reloj = new THREE.Clock();
+render.setAnimationLoop(() => {
+  if (!visible) return;
+  const t = reloj.getElapsedTime(), dt = Math.min(reloj.getDelta(), .05) || .016;
+  const giro = reducir ? .4 : .4 + Math.sin(t*.05)*.18;
+  const lejos = innerWidth < 700 ? 128 : 96;
+  camara.position.set(Math.sin(giro)*lejos*.42, lejos*.78, Math.cos(giro)*lejos*.52 + 4);
+  camara.lookAt(0, 0, 1);
+  camiones.forEach(c => {
+    if (!c.para && !reducir) c.u = (c.u + c.v * .016 + 1) % 1;
+    curva.getPointAt(c.u, tmp); curva.getTangentAt(c.u, tan);
+    lado.set(-tan.z, 0, tan.x).normalize().multiplyScalar(c.lado);
+    c.m.position.copy(tmp).add(lado); c.m.position.y += .25;
+    c.m.lookAt(tmp.clone().add(lado).add(tan.multiplyScalar(c.v > 0 ? 1 : -1)).setY(c.m.position.y));
+    if (c.para) c.m.scale.setScalar(1 + Math.sin(t*4)*.12);
+  });
+  nodos.forEach((n,i) => { const s = 1 + ((t*.6 + i*.3) % 1) * 1.4; n.userData.aro.scale.setScalar(s); n.userData.aro.material.opacity = .55 * (1 - ((t*.6 + i*.3) % 1)); });
+  ray.setFromCamera(ptr, camara);
+  const hit = ray.intersectObjects(nodos)[0]?.object || null;
+  if (hit !== activo){
+    activo = hit; lienzo.style.cursor = hit ? 'pointer' : '';
+    if (hit){ const c = hit.userData; ficha.innerHTML = `<b>${c.n}</b><div class="fila"><span>Unidades cerca</span><span>${c.u}</span></div><div class="fila"><span>Detenidas</span><span>${c.para}</span></div><div class="fila"><span>Desde SLP</span><span>${c.t}</span></div>`; }
+    ficha.classList.toggle('ver', !!hit);
+  }
+  if (activo){
+    const p = activo.position.clone().project(camara), r = lienzo.getBoundingClientRect();
+    ficha.style.left = ((p.x+1)/2*r.width) + 'px'; ficha.style.top = ((1-p.y)/2*r.height) + 'px';
+  }
+  render.render(escena, camara);
+});
+</script>
+</body>
+</html>

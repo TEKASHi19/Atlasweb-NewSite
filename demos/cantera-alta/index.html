@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cantera Alta | Residencial en San Luis Potosí</title>
+<meta name="description" content="Cantera Alta: 38 casas de cantera rosa en la zona poniente de San Luis Potosí. Recorre los modelos en 3D y mira cómo les pega el sol a cada hora.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --piedra:#ECE9E4;
+    --piedra-2:#DEDAD3;
+    --cantera:#C48B74;
+    --cantera-osc:#8A5440;
+    --carbon:#1F1D1B;
+    --gris:#6B6560;
+    --agave:#5F7253;
+    --serif:'Young Serif', Georgia, serif;
+    --sans:'Hanken Grotesk', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--piedra);color:var(--carbon);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%;height:auto}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--cantera-osc);outline-offset:3px}
+
+  header.top{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,4vw,56px);pointer-events:none}
+  header.top > *{pointer-events:auto}
+  .marca{font-family:var(--serif);font-size:22px;text-decoration:none;letter-spacing:.01em}
+  .marca small{font-family:var(--sans);font-size:13px;color:var(--gris);margin-left:10px;letter-spacing:.02em}
+  .top nav{display:flex;gap:28px;font-size:15px}
+  .top nav a{text-decoration:none;opacity:.8}
+  .top nav a:hover{opacity:1}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:var(--carbon);color:var(--piedra);border:0;border-radius:999px;padding:12px 22px;font:500 15px var(--sans);text-decoration:none;cursor:pointer;transition:background .2s}
+  .btn:hover{background:var(--cantera-osc)}
+  .btn.claro{background:transparent;color:var(--carbon);box-shadow:inset 0 0 0 1px var(--carbon)}
+  .btn.claro:hover{background:var(--carbon);color:var(--piedra)}
+
+  /* Escena */
+  .escena{position:relative;height:100svh;min-height:620px;overflow:hidden;background:#cfd8de}
+  #lienzo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+  .escena .texto{position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(150px,22vh,210px);max-width:560px;z-index:2}
+  .escena h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6.2vw,86px);line-height:1.02;letter-spacing:-.015em}
+  .escena p.bajada{margin-top:18px;font-size:18px;max-width:440px;color:#2d2a27}
+  .sol{position:absolute;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:clamp(28px,5vh,48px);z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:rgba(236,233,228,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:14px 20px}
+  .sol label{font-size:14px;color:var(--gris);white-space:nowrap}
+  .sol output{font-family:var(--serif);font-size:24px;min-width:70px;text-align:right}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,#8fa9c4,#e8b27a 30%,#f3d9a8 50%,#e8b27a 70%,#6b5d8f)}
+  input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:linear-gradient(90deg,#8fa9c4,#e8b27a 30%,#f3d9a8 50%,#e8b27a 70%,#6b5d8f)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--carbon);margin-top:-9.5px;border:3px solid var(--piedra)}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--carbon);border:3px solid var(--piedra)}
+  .pista{position:absolute;right:clamp(20px,4vw,56px);top:96px;z-index:2;font-size:13px;color:#3b3734;background:rgba(236,233,228,.7);padding:6px 12px;border-radius:999px}
+
+  main section{padding:clamp(72px,10vw,140px) clamp(20px,4vw,56px)}
+  .ancho{max-width:1180px;margin:0 auto}
+  h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4.2vw,54px);line-height:1.08;letter-spacing:-.01em;max-width:18ch}
+  .intro{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);align-items:end}
+  .intro p{font-size:19px;color:#3a3633;max-width:52ch}
+  .cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px;border-top:1px solid var(--piedra-2);padding-top:32px}
+  .cifras b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1}
+  .cifras span{color:var(--gris);font-size:15px}
+
+  /* Modelos */
+  .modelos{background:var(--carbon);color:var(--piedra)}
+  .modelos h2{color:var(--piedra)}
+  .modelos .cab{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+  .tabs{display:flex;gap:8px;background:#2c2926;border-radius:999px;padding:6px}
+  .tabs button{border:0;background:transparent;color:#bcb5ad;font:500 15px var(--sans);padding:10px 20px;border-radius:999px;cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--piedra);color:var(--carbon)}
+  .ficha{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(28px,5vw,72px);margin-top:56px;align-items:start}
+  .ficha figure{border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:#2c2926}
+  .ficha figure img{width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+  .ficha h3{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.1}
+  .ficha .precio{margin-top:8px;color:var(--cantera);font-size:18px}
+  .ficha p{margin-top:20px;color:#cfc8c0}
+  .ficha dl{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+  .ficha dt{font-size:14px;color:#9a928a}
+  .ficha dd{font-family:var(--serif);font-size:22px}
+  .ficha .btn{margin-top:36px;background:var(--cantera);color:var(--carbon)}
+  .ficha .btn:hover{background:var(--piedra)}
+
+  /* Galería */
+  .galeria{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto auto;gap:16px;margin-top:56px}
+  .galeria figure{border-radius:20px;overflow:hidden;position:relative}
+  .galeria figure:first-child{grid-row:span 2}
+  .galeria img{width:100%;height:100%;object-fit:cover}
+  .galeria figcaption{position:absolute;left:16px;bottom:14px;background:rgba(31,29,27,.72);color:var(--piedra);font-size:14px;padding:6px 12px;border-radius:999px}
+
+  /* Pago */
+  .pago .filas{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .pago article{background:#fff;border-radius:20px;padding:32px}
+  .pago article h3{font-family:var(--serif);font-weight:400;font-size:26px}
+  .pago article p{margin-top:12px;color:#4a4542;font-size:16px}
+  .pago article b{display:block;margin-top:24px;font-family:var(--serif);font-weight:400;font-size:34px;color:var(--cantera-osc)}
+
+  .cierre{background:var(--cantera);text-align:left}
+  .cierre .ancho{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
+  .cierre p{margin-top:16px;max-width:46ch}
+  footer{padding:28px clamp(20px,4vw,56px);font-size:14px;color:var(--gris);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:var(--carbon)}
+
+  @media (max-width:860px){
+    .top nav{display:none}
+    .intro,.ficha{grid-template-columns:1fr}
+    .cifras{grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .galeria{grid-template-columns:1fr}
+    .galeria figure:first-child{grid-row:auto}
+    .pago .filas{grid-template-columns:1fr}
+    .escena .texto{bottom:170px}
+    .sol{grid-template-columns:1fr auto;}
+    .sol label{grid-column:1/-1}
+    .pista{display:none}
+    .marca small{display:none}
+    header.top .btn{padding:10px 16px;font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>
+// Si una foto todavía no está, se oculta su bloque en vez de dejar un hueco.
+addEventListener('error', e => {
+  const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+  const caja = img.closest('figure') || img; caja.hidden = true; caja.style.display = 'none';
+  const grupo = caja.parentElement?.closest('.galeria, .fotos');
+  if (grupo && ![...grupo.querySelectorAll('figure')].some(f => !f.hidden)) { const s = grupo.closest('section'); if (s) s.style.display = 'none'; }
+  const ficha = caja.closest('.ficha'); if (ficha) ficha.style.gridTemplateColumns = '1fr';
+  const rit = caja.closest('.ritual .ancho'); if (rit) rit.style.gridTemplateColumns = '1fr';
+  const cas = caja.closest('.caso .ancho'); if (cas) cas.style.gridTemplateColumns = '1fr';
+}, true);
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="marca" href="#">Cantera Alta<small>San Luis Potosí</small></a>
+  <nav aria-label="Secciones">
+    <a href="#proyecto">El proyecto</a>
+    <a href="#modelos">Modelos</a>
+    <a href="#pago">Formas de pago</a>
+  </nav>
+  <a class="btn" href="#cita">Agenda una visita</a>
+</header>
+
+<section class="escena" aria-label="Casa en 3D">
+  <canvas id="lienzo" aria-label="Modelo 3D de una casa de Cantera Alta. Arrastra para girarla."></canvas>
+  <div class="pista">Arrastra para girar la casa</div>
+  <div class="texto">
+    <h1>Casas de cantera que siguen al sol</h1>
+    <p class="bajada">38 casas en la zona poniente de San Luis Potosí, orientadas para que la luz entre por la mañana y la sombra llegue por la tarde.</p>
+  </div>
+  <div class="sol">
+    <label for="hora">Mueve la hora y mira cómo le pega el sol a la casa</label>
+    <input id="hora" type="range" min="6.5" max="19.5" step="0.05" value="17.2" aria-describedby="horaTxt">
+    <output id="horaTxt" for="hora">17:12</output>
+  </div>
+</section>
+
+<main>
+  <section id="proyecto">
+    <div class="ancho">
+      <div class="intro">
+        <h2>Un fraccionamiento chico, hecho con piedra de aquí</h2>
+        <p>Cada casa se levanta con cantera rosa de canteras potosinas y muros de 30 cm que guardan el fresco en mayo y el calor en enero. Calles privadas, un solo acceso y áreas verdes con plantas que aguantan el clima sin regarse todos los días.</p>
+      </div>
+      <div class="cifras">
+        <div><b>38</b><span>casas en total</span></div>
+        <div><b>11</b><span>todavía disponibles</span></div>
+        <div><b>2027</b><span>entrega de la segunda etapa</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="modelos" id="modelos">
+    <div class="ancho">
+      <div class="cab">
+        <h2>Dos modelos, el mismo terreno de 200 m²</h2>
+        <div class="tabs" role="tablist" aria-label="Modelos de casa">
+          <button role="tab" aria-selected="true" data-modelo="pirul" id="tab-pirul" aria-controls="ficha">Casa Pirul</button>
+          <button role="tab" aria-selected="false" data-modelo="mezquite" id="tab-mezquite" aria-controls="ficha">Casa Mezquite</button>
+        </div>
+      </div>
+      <div class="ficha" id="ficha" role="tabpanel" aria-live="polite">
+        <figure><img id="fichaImg" src="/demos/cantera-alta/sala.jpg" alt="Sala con muro de cantera rosa y ventanal hacia el jardín" loading="lazy" width="1200" height="1500"></figure>
+        <div>
+          <h3 id="fichaNombre">Casa Pirul</h3>
+          <div class="precio" id="fichaPrecio">Desde $3,450,000</div>
+          <p id="fichaTxt">Una sola planta para quien ya no quiere escaleras. La sala y el comedor dan al jardín por un ventanal de piso a techo, y las recámaras quedan del lado fresco.</p>
+          <dl>
+            <div><dt>Construcción</dt><dd id="fichaM2">142 m²</dd></div>
+            <div><dt>Recámaras</dt><dd id="fichaRec">2</dd></div>
+            <div><dt>Baños</dt><dd id="fichaBan">2</dd></div>
+            <div><dt>Cochera</dt><dd id="fichaCoch">2 autos</dd></div>
+          </dl>
+          <a class="btn" href="#cita">Pedir planos de este modelo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="galeria">
+    <div class="ancho">
+      <h2>Así se siente vivir aquí</h2>
+      <div class="galeria">
+        <figure><img src="/demos/cantera-alta/fachada.jpg" alt="Fachada de casa de cantera rosa con jardín de agaves al atardecer" loading="lazy" width="1600" height="900"><figcaption>Fachada, Casa Mezquite</figcaption></figure>
+        <figure><img src="/demos/cantera-alta/sala.jpg" alt="Sala con muro de cantera y luz de tarde" loading="lazy" width="1200" height="1500"><figcaption>Sala</figcaption></figure>
+        <figure><img src="/demos/cantera-alta/terraza.jpg" alt="Terraza en azotea al anochecer con vista a la ciudad" loading="lazy" width="1200" height="1500"><figcaption>Terraza en azotea</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="pago" id="pago">
+    <div class="ancho">
+      <h2>Tres formas de pagarla</h2>
+      <div class="filas">
+        <article><h3>Contado</h3><p>Pago único a la firma de escrituras.</p><b>8% menos</b></article>
+        <article><h3>Crédito bancario o Infonavit</h3><p>Te ayudamos a armar el expediente con el banco que elijas.</p><b>20% de enganche</b></article>
+        <article><h3>Directo con nosotros</h3><p>Enganche y el resto en mensualidades durante la obra, sin intereses.</p><b>18 meses</b></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre" id="cita">
+    <div class="ancho">
+      <div>
+        <h2>Ven a ver la casa muestra</h2>
+        <p>Abrimos de lunes a sábado. Escríbenos y te apartamos un horario para que la recorras sin prisa.</p>
+      </div>
+      <div><a class="btn" href="https://wa.me/524427190412?text=Hola%20Alex%2C%20vi%20la%20demo%20de%20Cantera%20Alta%20y%20quiero%20una%20p%C3%A1gina%20as%C3%AD" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      <p style="font-size:14px;margin-top:10px">Es una demo: el botón te lleva al WhatsApp de Atlas Web.</p></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Cantera Alta es una marca ficticia. Sitio de muestra diseñado y programado por <a href="https://atlasweb.com.mx">Atlas Web</a>.</span>
+  <span>Fotos generadas con IA.</span>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const lienzo = document.getElementById('lienzo');
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+render.setPixelRatio(Math.min(devicePixelRatio, 2));
+render.shadowMap.enabled = true;
+render.shadowMap.type = THREE.PCFSoftShadowMap;
+render.toneMapping = THREE.ACESFilmicToneMapping;
+render.outputColorSpace = THREE.SRGBColorSpace;
+
+const escena = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(render);
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+escena.fog = new THREE.Fog(0xcfd8de, 40, 95);
+
+const camara = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+const control = new OrbitControls(camara, lienzo);
+control.target.set(0, 2.2, 0);
+control.enableDamping = true;
+control.enablePan = false;
+control.enableZoom = false;
+control.minPolarAngle = 0.55; control.maxPolarAngle = 1.38;
+control.autoRotate = !reducir; control.autoRotateSpeed = 0.35;
+lienzo.addEventListener('pointerdown', () => control.autoRotate = false);
+
+// Textura de cantera: bloques con variación de tono
+function texturaCantera(){
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#b98069'; g.fillRect(0,0,512,512);
+  const filas = 8;
+  for(let f=0; f<filas; f++){
+    const h = 512/filas; let x = (f%2)*-60;
+    while(x < 512){
+      const w = 90 + Math.random()*80;
+      const t = Math.random();
+      g.fillStyle = `hsl(${14+t*8} ${30+t*14}% ${56+t*10}%)`;
+      g.fillRect(x+2, f*h+2, w-4, h-4);
+      for(let i=0;i<40;i++){ g.fillStyle=`rgba(${Math.random()<.5?255:90},${Math.random()<.5?220:60},200,.05)`; g.fillRect(x+Math.random()*w, f*h+Math.random()*h, 3, 2); }
+      x += w;
+    }
+  }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
+  return tex;
+}
+const texCantera = texturaCantera();
+const matCantera = (rx, ry) => { const t = texCantera.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: .9 }); };
+const matLosa = new THREE.MeshStandardMaterial({ color: 0xe9e4dc, roughness: .8 });
+const matVidrio = new THREE.MeshStandardMaterial({ color: 0x23313a, roughness: .05, metalness: .6, transparent: true, opacity: .82 });
+const matMarco = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: .5 });
+const matMadera = new THREE.MeshStandardMaterial({ color: 0x8b6244, roughness: .7 });
+
+function caja(w,h,d,mat,x,y,z,sombra=true){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x,y,z); m.castShadow = sombra; m.receiveShadow = true; return m;
+}
+function ventana(w,h,x,y,z,ry=0){
+  const g = new THREE.Group();
+  g.add(caja(w,h,.06,matVidrio,0,0,0,false));
+  const m = .07;
+  g.add(caja(w+m,m,.12,matMarco,0,h/2,0), caja(w+m,m,.12,matMarco,0,-h/2,0), caja(m,h,.12,matMarco,-w/2,0,0), caja(m,h,.12,matMarco,w/2,0,0));
+  if (w > 2.4) g.add(caja(m*.7,h,.1,matMarco,0,0,0));
+  g.position.set(x,y,z); g.rotation.y = ry; return g;
+}
+
+// Terreno
+const suelo = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: 0xc2b59c, roughness: 1 }));
+suelo.rotation.x = -Math.PI/2; suelo.receiveShadow = true; escena.add(suelo);
+const jardin = new THREE.Mesh(new THREE.PlaneGeometry(16, 13), new THREE.MeshStandardMaterial({ color: 0xb7ab92, roughness: 1 }));
+jardin.rotation.x = -Math.PI/2; jardin.position.y = .01; jardin.receiveShadow = true; escena.add(jardin);
+const camino = caja(1.4,.04,6,new THREE.MeshStandardMaterial({color:0xddd6ca,roughness:1}),2.6,.02,6.2,false); escena.add(camino);
+
+// Agaves
+const matAgave = new THREE.MeshStandardMaterial({ color: 0x7d9474, roughness: .7 });
+function agave(x,z,s=1){
+  const g = new THREE.Group();
+  for(let i=0;i<14;i++){
+    const hoja = new THREE.Mesh(new THREE.ConeGeometry(.09*s,1.1*s,4), matAgave);
+    const a = i/14*Math.PI*2, inc = .5 + (i%3)*.22;
+    hoja.position.set(Math.cos(a)*.18*s, .45*s, Math.sin(a)*.18*s);
+    hoja.rotation.z = Math.cos(a)*inc; hoja.rotation.x = -Math.sin(a)*inc;
+    hoja.castShadow = true; g.add(hoja);
+  }
+  g.position.set(x,0,z); return g;
+}
+[[-5.5,5],[-4.6,6.1],[5.6,4.6],[6.3,5.8],[-6.5,-2],[0,6.8]].forEach(([x,z],i)=>escena.add(agave(x,z,.8+(i%3)*.25)));
+// Mezquite sencillo
+const mezq = new THREE.Group();
+const tronco = new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,2.2,6), matMadera); tronco.position.y=1.1; tronco.rotation.z=.15; tronco.castShadow=true; mezq.add(tronco);
+const copaMat = new THREE.MeshStandardMaterial({ color: 0x6f7d4f, roughness: .9 });
+[[0,2.6,0,1.2],[.8,2.4,.3,.9],[-.7,2.5,-.2,.9],[.2,3,-.5,.8]].forEach(([x,y,z,r])=>{ const c=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),copaMat); c.position.set(x,y,z); c.scale.y=.55; c.castShadow=true; mezq.add(c); });
+mezq.position.set(-6,0,1.5); escena.add(mezq);
+
+// Casas
+function casaPirul(){
+  const g = new THREE.Group();
+  g.add(caja(11,.3,8,matLosa,0,.15,0));
+  g.add(caja(6.6,3.2,6,matCantera(2.2,1),-1.8,1.9,-.6));          // volumen principal
+  g.add(caja(4.2,2.8,4.4,matCantera(1.4,.9),3.6,1.7,.4));          // recámaras
+  g.add(caja(7.4,.25,6.8,matLosa,-1.8,3.62,-.6));                  // losa volada
+  g.add(caja(4.8,.25,5,matLosa,3.6,3.22,.4));
+  g.add(ventana(4.4,2.6,-1.8,1.6,2.42));
+  g.add(ventana(1.6,1.4,3.6,2,2.62));
+  g.add(caja(1.1,2.4,.12,matMadera,.9,1.5,2.42));                  // puerta
+  return g;
+}
+function casaMezquite(){
+  const g = new THREE.Group();
+  g.add(caja(11,.3,8,matLosa,0,.15,0));
+  g.add(caja(7.2,3.2,6,matCantera(2.4,1),-1.5,1.9,-.6));
+  g.add(caja(7.8,.25,6.6,matLosa,-1.5,3.62,-.6));
+  g.add(caja(5.2,3,4.6,matCantera(1.7,1),-2.5,5.25,-1.2));         // planta alta
+  g.add(caja(5.8,.25,5.2,matLosa,-2.5,6.86,-1.2));
+  g.add(caja(3.6,.9,.2,matCantera(1.2,.3),1.9,4.2,2.2));           // pretil terraza
+  g.add(caja(.2,.9,4.6,matCantera(.3,.3),3.6,4.2,.1));
+  g.add(caja(3.4,2.4,4.2,matCantera(1.1,.8),3.9,1.5,.6));          // cochera
+  g.add(caja(3.8,.22,4.6,matLosa,3.9,2.82,.6));
+  g.add(ventana(5,2.6,-1.5,1.6,2.42));
+  g.add(ventana(3.2,2.2,-2.5,5.3,1.12));
+  g.add(caja(1.1,2.4,.12,matMadera,1.6,1.5,2.42));
+  return g;
+}
+const casas = { pirul: casaPirul(), mezquite: casaMezquite() };
+casas.mezquite.visible = false;
+Object.values(casas).forEach(c => escena.add(c));
+
+// Luz
+const hemi = new THREE.HemisphereLight(0xdfe8f0, 0xb89f84, .6); escena.add(hemi);
+const sol = new THREE.DirectionalLight(0xffffff, 2.4);
+sol.castShadow = true; sol.shadow.mapSize.set(2048,2048);
+Object.assign(sol.shadow.camera, { left:-14, right:14, top:14, bottom:-14, near:1, far:80 });
+sol.shadow.bias = -0.0004; sol.shadow.normalBias = .03;
+escena.add(sol, sol.target);
+
+const cieloMañana = new THREE.Color(0xbcd0e0), cieloMedio = new THREE.Color(0xcfdde6), cieloTarde = new THREE.Color(0xe9c6a6), cieloNoche = new THREE.Color(0x4a4d6e);
+const luzBlanca = new THREE.Color(0xfff4e6), luzNaranja = new THREE.Color(0xff9a52);
+const hora = document.getElementById('hora'), horaTxt = document.getElementById('horaTxt');
+function ponerHora(h){
+  const t = (h - 6) / 14;                       // 0 amanecer, 1 anochecer
+  const ang = t * Math.PI;                      // recorrido este a oeste
+  const alt = Math.sin(ang);
+  sol.position.set(Math.cos(ang)*-30, 4 + alt*28, -10 + Math.cos(ang)*4);
+  const bajo = 1 - Math.min(1, alt*1.6);
+  sol.color.copy(luzBlanca).lerp(luzNaranja, bajo*.9);
+  sol.intensity = .6 + alt*2.4;
+  hemi.intensity = .25 + alt*.55;
+  let cielo = t < .5 ? cieloMañana.clone().lerp(cieloMedio, t*2) : cieloMedio.clone().lerp(cieloTarde, (t-.5)*2);
+  if (t > .9) cielo.lerp(cieloNoche, (t-.9)*7);
+  escena.background = cielo; escena.fog.color = cielo;
+  lienzo.parentElement.style.background = '#' + cielo.getHexString();
+  const hh = Math.floor(h), mm = Math.round((h-hh)*60);
+  horaTxt.textContent = `${hh}:${String(mm).padStart(2,'0')}`;
+}
+hora.addEventListener('input', () => ponerHora(+hora.value));
+ponerHora(+hora.value);
+
+// Cambio de modelo (también mueve la casa del hero)
+const datos = {
+  pirul: { nombre:'Casa Pirul', precio:'Desde $3,450,000', m2:'142 m²', rec:'2', ban:'2', coch:'2 autos', img:'/demos/cantera-alta/sala.jpg', alt:'Sala con muro de cantera rosa y ventanal hacia el jardín',
+    txt:'Una sola planta para quien ya no quiere escaleras. La sala y el comedor dan al jardín por un ventanal de piso a techo, y las recámaras quedan del lado fresco.' },
+  mezquite: { nombre:'Casa Mezquite', precio:'Desde $4,980,000', m2:'214 m²', rec:'3', ban:'3½', coch:'2 autos techados', img:'/demos/cantera-alta/terraza.jpg', alt:'Terraza en azotea al anochecer con vista a la ciudad',
+    txt:'Dos plantas y una terraza en la azotea con vista al poniente. Abajo, la vida diaria; arriba, la recámara principal y un estudio que se vuelve cuarto de visitas.' }
+};
+const tabs = document.querySelectorAll('.tabs button');
+tabs.forEach(b => b.addEventListener('click', () => elegir(b.dataset.modelo)));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  const i = [...tabs].findIndex(t => t.getAttribute('aria-selected') === 'true');
+  const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length]; n.focus(); elegir(n.dataset.modelo);
+});
+function elegir(clave){
+  tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.modelo === clave)));
+  const d = datos[clave];
+  fichaNombre.textContent = d.nombre; fichaPrecio.textContent = d.precio; fichaTxt.textContent = d.txt;
+  fichaM2.textContent = d.m2; fichaRec.textContent = d.rec; fichaBan.textContent = d.ban; fichaCoch.textContent = d.coch;
+  fichaImg.src = d.img; fichaImg.alt = d.alt;
+  casas.pirul.visible = clave === 'pirul'; casas.mezquite.visible = clave === 'mezquite';
+  objetivoY = clave === 'mezquite' ? 3 : 2.2;
+}
+let objetivoY = 2.2;
+
+function tam(){
+  const w = lienzo.clientWidth, h = lienzo.clientHeight;
+  render.setSize(w, h, false); camara.aspect = w/h;
+  const lejos = w < 700 ? 48 : 26;
+  camara.position.setLength ? null : null;
+  if (!tam.listo){ camara.position.set(lejos*.62, lejos*.32, lejos*.72); tam.listo = true; }
+  camara.updateProjectionMatrix();
+}
+addEventListener('resize', tam); tam();
+// en pantallas anchas, correr la casa a la derecha para no tapar el texto
+function encuadre(){ const w = lienzo.clientWidth; camara.setViewOffset(w, lienzo.clientHeight, w > 860 ? -w*.2 : 0, w > 860 ? 0 : lienzo.clientHeight*.1, w, lienzo.clientHeight); }
+addEventListener('resize', encuadre); encuadre();
+
+let visible = true;
+new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(lienzo);
+render.setAnimationLoop(() => {
+  if (!visible) return;
+  control.target.y += (objetivoY - control.target.y) * .05;
+  control.update(); render.render(escena, camara);
+});
+</script>
+</body>
+</html>
