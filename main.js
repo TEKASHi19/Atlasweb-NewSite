@@ -209,3 +209,26 @@ function atlasFlares(cv, host) {
     });
   });
 })();
+
+// Menú: Servicios desplegable y menú en celular
+(function () {
+  var bar = document.querySelector('.navbar'), nd = document.querySelector('.nd'), mb = document.querySelector('.navm');
+  if (!bar || !nd || !mb) return;
+  var b = nd.querySelector('.ndb'), t, porMouse = false;
+  function serv(o) { clearTimeout(t); nd.classList.toggle('is-open', o); b.setAttribute('aria-expanded', String(o)); if (!o) porMouse = false; }
+  function menu(o) { bar.classList.toggle('is-open', o); mb.setAttribute('aria-expanded', String(o)); mb.setAttribute('aria-label', o ? 'Cerrar menú' : 'Abrir menú'); }
+  nd.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !nd.classList.contains('is-open')) { serv(true); porMouse = true; } });
+  nd.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') t = setTimeout(function () { serv(false); }, 180); });
+  nd.addEventListener('pointerover', function () { clearTimeout(t); });
+  // Si ya lo abrió el cursor, el primer clic no lo cierra.
+  b.addEventListener('click', function () { if (porMouse) { porMouse = false; return; } serv(!nd.classList.contains('is-open')); });
+  nd.addEventListener('focusout', function (e) { if (e.relatedTarget && !nd.contains(e.relatedTarget)) serv(false); });
+  mb.addEventListener('click', function () { menu(!bar.classList.contains('is-open')); });
+  bar.querySelector('.navlinks').addEventListener('click', function (e) { if (e.target.closest('a')) { menu(false); serv(false); } });
+  document.addEventListener('click', function (e) { if (!nd.contains(e.target)) serv(false); if (!bar.contains(e.target)) menu(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (nd.classList.contains('is-open')) { serv(false); b.focus(); }
+    if (bar.classList.contains('is-open')) { menu(false); mb.focus(); }
+  });
+})();
