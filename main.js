@@ -41,6 +41,7 @@
         sent.textContent = 'Tu mensaje está listo. ';
         var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
         a.className = 'pill pill-amber'; a.textContent = 'Enviarlo por WhatsApp'; a.style.marginLeft = '12px';
+        if (window.atlasOrigen) window.atlasOrigen(a);
         sent.appendChild(a); sent.hidden = false;
       }
       if (fields) { fields.style.display = 'none'; }
@@ -202,11 +203,15 @@ function atlasFlares(cv, host) {
     if (origen) { try { sessionStorage.setItem('origen', origen); } catch (e) {} }
   }
   var frase = { google: 'Hola Alex, te encontré en Google.', meta: 'Hola Alex, te vi en Facebook.' }[origen];
-  document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
-    if (frase) a.href = a.href.replace(/text=Hola%20Alex%2C(%20)?/, 'text=' + encodeURIComponent(frase + ' '));
-    a.addEventListener('click', function () {
-      if (window.gtag) gtag('event', 'contacto_whatsapp', { boton: (a.textContent || '').trim().slice(0, 40), origen: origen || 'organico' });
-    });
+  // También la usa el formulario, que crea su enlace al enviarse.
+  window.atlasOrigen = function (a) {
+    if (frase) a.href = a.href.replace(/text=Hola%20Alex%2C(?:%20)?([a-z]?)/, function (m, letra) { return 'text=' + encodeURIComponent(frase + ' ') + letra.toUpperCase(); });
+  };
+  document.querySelectorAll('a[href*="wa.me/"]').forEach(window.atlasOrigen);
+  // Un solo listener para todos los enlaces, incluidos los que se crean después.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="wa.me/"]');
+    if (a && window.gtag) gtag('event', 'contacto_whatsapp', { boton: (a.textContent || '').trim().slice(0, 40), origen: origen || 'organico' });
   });
 })();
 
